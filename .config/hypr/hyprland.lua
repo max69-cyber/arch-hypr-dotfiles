@@ -41,7 +41,7 @@ hl.monitor({
 })
 
 hl.monitor({
-    output   = "HDMI-A-1",
+    output   = "DP-1",
     mode     = "preferred",
     position = "0x0",
     scale    = 1,
@@ -77,9 +77,9 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("copyq")  -- clipboard manager: starts monitoring clipboard + tray icon
     hl.exec_cmd("hypridle")  -- idle daemon: auto-lock/dpms-off/suspend on inactivity
     hl.exec_cmd("hyprpaper")  -- wallpaper daemon
-    -- hyprpaper (v0.8.4+) has no config file anymore, wallpapers are set live via IPC.
-    -- Small delay so the daemon is ready to accept the request before we call it.
-    hl.exec_cmd("bash -c 'sleep 1; hyprctl hyprpaper wallpaper \"eDP-1,/home/rayxaus/Pictures/Wallpapers/test_wallpaper.jpg,cover\"; hyprctl hyprpaper wallpaper \"HDMI-A-1,/home/rayxaus/Pictures/Wallpapers/test_wallpaper.jpg,cover\"'")
+    -- Small delay so hyprpaper is ready to accept the IPC wallpaper request.
+    -- Also regenerates the matugen palette.
+    hl.exec_cmd("bash -c 'sleep 1; ~/.config/hypr/scripts/set-wallpaper.sh'")
 end)
 
 -------------------------------
@@ -262,7 +262,7 @@ hl.config({
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
 
         touchpad = {
-            natural_scroll = false,
+            natural_scroll = true,
         },
     },
 })
@@ -295,6 +295,8 @@ local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.kill())       -- force-kill an unresponsive window
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))  -- lock screen
+-- wallpaper picker: GTK file dialog scoped to Wallpapers folder, applies via set-wallpaper.sh
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("bash -c 'f=$(zenity --file-selection --title=\"Choose Wallpaper\" --filename=\"$HOME/Pictures/Wallpapers/\" --file-filter=\"Images | *.jpg *.jpeg *.png *.webp\"); [ -n \"$f\" ] && ~/.config/hypr/scripts/set-wallpaper.sh \"$f\"'"))
 -- emoji picker (macOS Cmd+Ctrl+Space equivalent). Always copies to clipboard too:
 -- wtype's synthetic typing is unreliable in Chromium/Electron apps (e.g. Claude desktop)
 hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("rofimoji --selector wofi --typer wtype --action type clipboard"))
