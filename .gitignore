@@ -1,0 +1,13 @@
+# Only show new files in explicitly listed paths.
+/*
+!/.gitignore
+!/Pictures/
+/Pictures/*
+!/Pictures/Wallpapers/
+!/.config/
+/.config/*
+!/.config/hypr/
+/.config/hypr/*
+!/.config/hypr/scripts/
+/.config/hypr/scripts/*
+!/.config/hypr/scripts/set-wallpaper.sh
