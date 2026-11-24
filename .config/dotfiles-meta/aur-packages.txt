@@ -1,16 +1,11 @@
 ayugram-desktop-bin
 bitwarden-bin
-bruno-bin
-chatgpt-desktop
-claude-desktop
 docker-desktop
 google-chrome
 happ-desktop-bin
-notion-app-electron
-qoredb-bin
+openai-codex-bin
 spotify
 ticktick
 wayle-bin
 yay
-yay-debug
 zen-browser-bin
