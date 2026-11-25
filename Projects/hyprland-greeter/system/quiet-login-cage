@@ -1,0 +1,13 @@
+#!/bin/sh
+# Clear only the controlling VT. Cage keeps its stdin for the session.
+clear_console() {
+    if [ -t 0 ]; then
+        { printf '\033[0m\033[40m\033[2J\033[3J\033[H' > /dev/tty; } 2>/dev/null || :
+    fi
+}
+
+clear_console
+/usr/bin/systemd-cat --identifier=login-cage -- "$@"
+result=$?
+clear_console
+exit "$result"

@@ -2,5 +2,5 @@
 vt = 1
 
 [default_session]
-command = "env XCURSOR_THEME=GreeterCompact XCURSOR_PATH=/usr/local/share/icons:/usr/share/icons XCURSOR_SIZE=16 GTK_USE_PORTAL=0 GDK_DEBUG=no-portals GSK_RENDERER=cairo dbus-run-session cage -s -m last -d -- /usr/bin/python3 /usr/local/libexec/hyprland-greeter"
+command = "env XCURSOR_THEME=GreeterCompact XCURSOR_PATH=/usr/local/share/icons:/usr/share/icons XCURSOR_SIZE=16 GTK_USE_PORTAL=0 GDK_DEBUG=no-portals GSK_RENDERER=cairo /usr/local/libexec/quiet-login-cage dbus-run-session cage -s -m last -d -- /usr/bin/python3 /usr/local/libexec/hyprland-greeter"
 user = "greeter"
