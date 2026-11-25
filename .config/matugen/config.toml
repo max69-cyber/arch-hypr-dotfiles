@@ -1,0 +1,21 @@
+[config]
+
+[templates.quickshell]
+input_path = '~/.config/matugen/templates/quickshell-colors.json'
+output_path = '~/.config/quickshell/colors.json'
+
+[templates.wayle]
+input_path = '~/.config/matugen/templates/wayle.scss'
+output_path = '~/.config/wayle/styles/_wallpaper-colors.scss'
+
+[templates.hyprland]
+input_path = '~/.config/matugen/templates/hyprland.lua'
+output_path = '~/.config/hypr/wallpaper-colors.lua'
+
+[templates.gtk3]
+input_path = '~/.config/matugen/templates/gtk3.css'
+output_path = '~/.config/matugen/gtk3-colors.css'
+
+[templates.gtk4]
+input_path = '~/.config/matugen/templates/gtk4.css'
+output_path = '~/.config/matugen/gtk4-colors.css'

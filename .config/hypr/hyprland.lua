@@ -115,6 +115,15 @@ hl.env("HYPRCURSOR_SIZE", "24")
 ---- LOOK AND FEEL ----
 -----------------------
 
+local borderColors = {
+    active_border = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
+    inactive_border = "rgba(595959aa)",
+}
+local paletteLoaded, wallpaperColors = pcall(dofile, os.getenv("HOME") .. "/.config/hypr/wallpaper-colors.lua")
+if paletteLoaded then
+    borderColors = wallpaperColors
+end
+
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
@@ -123,10 +132,7 @@ hl.config({
 
         border_size = 2,
 
-        col = {
-            active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
-            inactive_border = "rgba(595959aa)",
-        },
+        col = borderColors,
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
         resize_on_border = false,
@@ -295,8 +301,9 @@ local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.kill())       -- force-kill an unresponsive window
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))  -- lock screen
--- wallpaper picker: GTK file dialog scoped to Wallpapers folder, applies via set-wallpaper.sh
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("bash -c 'f=$(zenity --file-selection --title=\"Choose Wallpaper\" --filename=\"$HOME/Pictures/Wallpapers/\" --file-filter=\"Images | *.jpg *.jpeg *.png *.webp\"); [ -n \"$f\" ] && ~/.config/hypr/scripts/set-wallpaper.sh \"$f\"'"))
+-- Wallpaper gallery and Matugen presets
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/palette-picker.py"))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("python3 ~/.config/hypr/scripts/palette-picker.py"))
 -- emoji picker (macOS Cmd+Ctrl+Space equivalent). Always copies to clipboard too:
 -- wtype's synthetic typing is unreliable in Chromium/Electron apps (e.g. Claude desktop)
 hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd("rofimoji --selector wofi --typer wtype --action type clipboard"))
@@ -422,6 +429,15 @@ hl.window_rule({
     name    = "toggle-transparency",
     match   = { tag = "opaque" },
     opacity = "1.1236 1.1236 1.1236",
+})
+
+hl.window_rule({
+    name = "wallpaper-picker-floating",
+    match = { class = "^local[.]hyprland[.]PalettePicker$" },
+    float = true,
+    center = true,
+    size = { "monitor_w * 0.90", "monitor_h * 0.87" },
+    opacity = "1 override 1 override 1 override",
 })
 
 hl.window_rule({

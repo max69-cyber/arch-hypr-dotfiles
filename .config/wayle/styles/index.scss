@@ -1,2 +1,21 @@
 // Custom Wayle styles. Anything here overrides the built-in styling.
 // Use @import "name" to bring in _name.scss from this folder.
+
+@import "wallpaper-colors";
+
+menubutton.bar-button .bar-button-label,
+menubutton.bar-button > button.toggle image,
+menubutton.bar-button > button.toggle .icon-container image {
+    color: var(--palette-primary);
+    -gtk-icon-style: symbolic;
+    -gtk-icon-palette: success var(--palette-primary), warning var(--palette-primary), error var(--palette-primary);
+}
+
+menubutton.bar-button .icon-container {
+    --bar-btn-icon-bg: var(--palette-surface);
+}
+
+.workspace:not(.active) {
+    --ws-occupied-color: var(--palette-primary);
+    --ws-empty-color: var(--palette-primary);
+}

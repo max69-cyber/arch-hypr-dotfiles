@@ -11,3 +11,14 @@
 !/.config/hypr/scripts/
 /.config/hypr/scripts/*
 !/.config/hypr/scripts/set-wallpaper.sh
+!/.config/hypr/scripts/palette-picker.py
+!/.config/matugen/
+/.config/matugen/*
+!/.config/matugen/config.toml
+!/.config/matugen/templates/
+!/.config/gtk-3.0/
+/.config/gtk-3.0/*
+!/.config/gtk-3.0/gtk.css
+!/.config/gtk-4.0/
+/.config/gtk-4.0/*
+!/.config/gtk-4.0/gtk.css

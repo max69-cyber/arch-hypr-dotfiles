@@ -1,14 +1,57 @@
 #!/bin/bash
 # Sets the wallpaper on both monitors via hyprpaper (v0.8.4+, IPC-only, no
-# config file) and regenerates the matugen palette that Quickshell reads live.
+# config file) and updates the desktop color palette with Matugen.
 #
-# Usage: set-wallpaper.sh [/path/to/image.jpg]
+# Usage: set-wallpaper.sh [--scheme PRESET] [/path/to/image.jpg]
 # Reuses the last selected wallpaper when called with no argument.
 
 set -euo pipefail
 
 CURRENT_WALLPAPER=/var/lib/desktop-wallpaper/current-wallpaper.jpg
 DEFAULT_WALLPAPER="$HOME/Pictures/Wallpapers/Castorice001.jpg"
+SCHEME_FILE="$HOME/.config/matugen/scheme"
+exec {palette_lock}>"$SCHEME_FILE.lock"
+flock "$palette_lock"
+
+SCHEME=expressive
+if [[ -s $SCHEME_FILE ]]; then
+    read -r SCHEME < "$SCHEME_FILE"
+fi
+
+apply_palette() {
+    mkdir -p "$HOME/.config/quickshell"
+    matugen image "$1" -m dark -t "scheme-$2" --prefer saturation -c "$HOME/.config/matugen/config.toml"
+    if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+        hyprctl reload config-only > /dev/null
+    fi
+}
+
+remember_scheme() {
+    scheme_temp=$(mktemp "$SCHEME_FILE.XXXXXXXX")
+    printf '%s\n' "$SCHEME" > "$scheme_temp"
+    mv -fT -- "$scheme_temp" "$SCHEME_FILE"
+}
+
+save_scheme=false
+if [[ ${1:-} == --scheme ]]; then
+    SCHEME="${2:?Usage: set-wallpaper.sh --scheme PRESET [IMAGE]}"
+    case "$SCHEME" in
+        tonal-spot|neutral|vibrant|expressive|fruit-salad|fidelity|content|rainbow|monochrome|smart) ;;
+        *) printf 'Unknown Matugen preset: %s\n' "$SCHEME" >&2; exit 2 ;;
+    esac
+    shift 2
+    if [[ $# -eq 0 ]]; then
+        WALLPAPER="$CURRENT_WALLPAPER"
+        if [[ ! -r $WALLPAPER ]]; then
+            WALLPAPER="$DEFAULT_WALLPAPER"
+        fi
+        apply_palette "$WALLPAPER" "$SCHEME"
+        remember_scheme
+        exit
+    fi
+    save_scheme=true
+fi
+
 WALLPAPER="${1:-$CURRENT_WALLPAPER}"
 
 if [[ -w ${CURRENT_WALLPAPER%/*} ]]; then
@@ -31,4 +74,8 @@ fi
 hyprctl hyprpaper wallpaper "eDP-1,$WALLPAPER,cover" || true
 hyprctl hyprpaper wallpaper "DP-1,$WALLPAPER,cover" || true
 
-matugen image "$WALLPAPER" -m dark --prefer saturation -c "$HOME/.config/matugen/config.toml"
+apply_palette "$WALLPAPER" "$SCHEME"
+
+if "$save_scheme"; then
+    remember_scheme
+fi
