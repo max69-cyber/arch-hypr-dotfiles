@@ -230,7 +230,10 @@ class Greeter(Gtk.Application):
             if reply["type"] == "success":
                 reply = self.client.request(
                     "start_session",
-                    cmd=["/usr/bin/start-hyprland"],
+                    cmd=[
+                        "/usr/bin/systemd-cat", "--identifier=hyprland-login", "--",
+                        "/usr/bin/start-hyprland",
+                    ],
                     env=["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=Hyprland",
                          "XDG_SESSION_DESKTOP=Hyprland"],
                 )
