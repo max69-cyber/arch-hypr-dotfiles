@@ -35,3 +35,7 @@ output_path = '~/.config/matugen/hyprlock-colors.conf'
 [templates.ghostty]
 input_path = '~/.config/matugen/templates/ghostty.conf'
 output_path = '~/.config/ghostty/matugen.conf'
+
+[templates.zed]
+input_path = '~/.config/matugen/templates/zed.json'
+output_path = '~/.config/zed/themes/matugen.json'
