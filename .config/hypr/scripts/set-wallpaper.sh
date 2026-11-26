@@ -31,6 +31,9 @@ apply_palette() {
     mkdir -p "$HOME/.config/quickshell"
     matugen image "$1" -m dark -t "scheme-$2" --prefer saturation -c "$HOME/.config/matugen/config.toml"
     publish_login_palette
+
+    # Ghostty must reload after Matugen finishes writing the theme.
+    pkill --signal USR2 --euid "$(id -u)" --exact ghostty || [[ $? -eq 1 ]]
     if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
         hyprctl reload config-only > /dev/null
     fi

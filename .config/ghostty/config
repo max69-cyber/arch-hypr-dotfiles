@@ -1,8 +1,9 @@
 # Shell
 command = fish
 
-# Current theme
+# Color fallback and generated Matugen overrides
 theme = Catppuccin Mocha
+config-file = ?matugen.conf
 
 # Font
 font-family = JetBrains Mono

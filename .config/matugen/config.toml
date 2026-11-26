@@ -1,5 +1,13 @@
 [config]
 
+[config.custom_colors]
+ansi_red = { color = "#f38ba8", blend = true }
+ansi_green = { color = "#a6e3a1", blend = true }
+ansi_yellow = { color = "#f9e2af", blend = true }
+ansi_blue = { color = "#89b4fa", blend = true }
+ansi_magenta = { color = "#cba6f7", blend = true }
+ansi_cyan = { color = "#94e2d5", blend = true }
+
 [templates.quickshell]
 input_path = '~/.config/matugen/templates/quickshell-colors.json'
 output_path = '~/.config/quickshell/colors.json'
@@ -23,3 +31,7 @@ output_path = '~/.config/matugen/gtk4-colors.css'
 [templates.hyprlock]
 input_path = '~/.config/matugen/templates/hyprlock.conf'
 output_path = '~/.config/matugen/hyprlock-colors.conf'
+
+[templates.ghostty]
+input_path = '~/.config/matugen/templates/ghostty.conf'
+output_path = '~/.config/ghostty/matugen.conf'
