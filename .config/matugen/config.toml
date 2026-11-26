@@ -32,6 +32,10 @@ output_path = '~/.config/matugen/gtk4-colors.css'
 input_path = '~/.config/matugen/templates/hyprlock.conf'
 output_path = '~/.config/matugen/hyprlock-colors.conf'
 
+[templates.hyprtoolkit]
+input_path = '~/.config/matugen/templates/hyprtoolkit.conf'
+output_path = '~/.config/hypr/hyprtoolkit.conf'
+
 [templates.ghostty]
 input_path = '~/.config/matugen/templates/ghostty.conf'
 output_path = '~/.config/ghostty/matugen.conf'
