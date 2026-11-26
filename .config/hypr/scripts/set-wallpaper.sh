@@ -18,9 +18,19 @@ if [[ -s $SCHEME_FILE ]]; then
     read -r SCHEME < "$SCHEME_FILE"
 fi
 
+publish_login_palette() (
+    shared_dir="${CURRENT_WALLPAPER%/*}"
+    [[ -w $shared_dir ]] || return 0
+    palette_temp=$(mktemp "$shared_dir/.palette.XXXXXXXX")
+    trap 'rm -f -- "$palette_temp"' EXIT
+    install -m 640 "$HOME/.config/quickshell/colors.json" "$palette_temp"
+    mv -fT -- "$palette_temp" "$shared_dir/colors.json"
+)
+
 apply_palette() {
     mkdir -p "$HOME/.config/quickshell"
     matugen image "$1" -m dark -t "scheme-$2" --prefer saturation -c "$HOME/.config/matugen/config.toml"
+    publish_login_palette
     if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
         hyprctl reload config-only > /dev/null
     fi

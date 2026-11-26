@@ -19,3 +19,7 @@ output_path = '~/.config/matugen/gtk3-colors.css'
 [templates.gtk4]
 input_path = '~/.config/matugen/templates/gtk4.css'
 output_path = '~/.config/matugen/gtk4-colors.css'
+
+[templates.hyprlock]
+input_path = '~/.config/matugen/templates/hyprlock.conf'
+output_path = '~/.config/matugen/hyprlock-colors.conf'

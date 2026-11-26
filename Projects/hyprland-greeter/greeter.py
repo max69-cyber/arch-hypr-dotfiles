@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import socket
 import struct
 import sys
@@ -18,7 +19,16 @@ gi.require_version("Gdk", "4.0")
 from gi.repository import Gdk, Gio, GLib, Gtk
 
 
-CSS = b"""
+PALETTE_PATH = Path("/var/lib/desktop-wallpaper/colors.json")
+FALLBACK_COLORS = {
+    "primary": "#c5d2e0",
+    "secondary": "#8fa2b8",
+    "surface_container": "#090c13",
+    "outline": "#1c2c48",
+    "on_surface": "#c5d2e0",
+    "error": "#dc2626",
+}
+CSS = """
 window { background: #111111; }
 picture.wallpaper { filter: blur(7px) brightness(0.35); transform: scale(1.025); }
 .clock {
@@ -26,29 +36,45 @@ picture.wallpaper { filter: blur(7px) brightness(0.35); transform: scale(1.025);
     font-size: 189px;
     font-weight: 900;
     letter-spacing: 3.4px;
-    color: #c5d2e0;
+    color: @login_primary;
 }
 .date {
     font-family: "Adwaita Sans", sans-serif;
     font-size: 30px;
     font-weight: 900;
-    color: #8fa2b8;
+    color: @login_secondary;
 }
 entry.password {
-    background: rgba(9, 12, 19, 0.75);
-    border: 1px solid #1c2c48;
+    background: alpha(@login_surface_container, 0.8);
+    border: 1px solid @login_outline;
     border-radius: 23px;
     box-shadow: none;
     outline: none;
-    color: #c5d2e0;
-    caret-color: #c5d2e0;
+    color: @login_on_surface;
+    caret-color: @login_on_surface;
     padding: 0 16px;
 }
-entry.password:focus-within { border-color: #1c2c48; }
-entry.password:disabled { border-color: #0891b2; }
-entry.password.error { border-color: #dc2626; }
-.message { color: #efb4b4; }
+entry.password placeholder { color: @login_secondary; }
+entry.password:focus-within { border-color: @login_outline; }
+entry.password:disabled { border-color: @login_primary; }
+entry.password.error { border-color: @login_error; }
+.message { color: @login_error; }
 """
+
+
+def login_css():
+    colors = FALLBACK_COLORS.copy()
+    try:
+        palette = json.loads(PALETTE_PATH.read_text())
+    except (OSError, ValueError):
+        palette = {}
+    if isinstance(palette, dict):
+        for role in colors:
+            value = palette.get(role)
+            if isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+                colors[role] = value
+    declarations = "\n".join(f"@define-color login_{role} {color};" for role, color in colors.items())
+    return declarations + "\n" + CSS
 
 
 class Greetd:
@@ -99,7 +125,7 @@ class Greeter(Gtk.Application):
         settings.set_property("gtk-cursor-theme-name", "GreeterCompact")
         settings.set_property("gtk-cursor-theme-size", 16)
         styles = Gtk.CssProvider()
-        styles.load_from_data(CSS)
+        styles.load_from_string(login_css())
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), styles, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
         )
