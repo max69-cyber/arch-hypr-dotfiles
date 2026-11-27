@@ -12,6 +12,10 @@
 /.config/hypr/scripts/*
 !/.config/hypr/scripts/set-wallpaper.sh
 !/.config/hypr/scripts/palette-picker.py
+!/.config/hypr/scripts/toggle-shell.sh
+!/.config/quickshell/
+/.config/quickshell/*
+!/.config/quickshell/*.qml
 !/.config/matugen/
 /.config/matugen/*
 !/.config/matugen/config.toml
