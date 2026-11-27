@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell.Hyprland
 import Quickshell.Io
 
-Row {
+Item {
     id: strip
 
     required property string monitorName
@@ -20,7 +20,17 @@ Row {
             .map(workspace => workspace.id)
         return specialActive ? [...ids, 0] : ids
     }
-    spacing: 4
+    readonly property int activeWorkspaceId: specialActive ? 0 : monitor?.activeWorkspace?.id ?? -1
+    readonly property var activeSlot: workspaceRow.children.find(
+        item => item.workspaceId === activeWorkspaceId && item.present
+    ) ?? null
+    implicitWidth: workspaceRow.implicitWidth
+    implicitHeight: workspaceRow.implicitHeight
+
+    onActiveSlotChanged: {
+        if (activeSlot && !ring.positioned)
+            Qt.callLater(() => { ring.positioned = true })
+    }
 
     function syncSlots() {
         for (let index = 0; index < slots.count; index++) {
@@ -95,62 +105,76 @@ Row {
         }
     }
 
-    Repeater {
-        model: slots
+    Rectangle {
+        id: ring
 
-        delegate: Rectangle {
-            id: indicator
+        property bool positioned: false
+        width: 24
+        height: width
+        radius: width / 2
+        color: "transparent"
+        border.color: strip.accentColor
+        border.width: 1
+        visible: strip.activeSlot !== null
 
-            required property int workspaceId
-            required property bool present
-            property bool ready: false
-            readonly property bool active: workspaceId === 0
-                ? strip.specialActive
-                : !strip.specialActive && workspaceId === strip.monitor?.activeWorkspace?.id
+        Behavior on x {
+            enabled: ring.positioned
+            NumberAnimation { duration: 180; easing.type: Easing.InOutQuad }
+        }
 
-            Component.onCompleted: ready = true
-            width: 24
-            height: width
-            radius: width / 2
-            color: "transparent"
-            opacity: ready && present ? 1 : 0
+        Binding {
+            target: ring
+            property: "x"
+            value: strip.activeSlot?.x ?? 0
+            when: strip.activeSlot !== null
+            restoreMode: Binding.RestoreNone
+        }
+    }
 
-            Behavior on opacity {
-                NumberAnimation { duration: strip.fadeDuration; easing.type: Easing.InOutQuad }
-            }
+    Row {
+        id: workspaceRow
+        spacing: 4
 
-            Timer {
-                interval: strip.fadeDuration + 20
-                running: !indicator.present
-                onTriggered: strip.removeSlot(indicator.workspaceId)
-            }
+        Repeater {
+            model: slots
 
-            Rectangle {
-                anchors.fill: parent
-                radius: indicator.radius
+            delegate: Rectangle {
+                id: indicator
+
+                required property int workspaceId
+                required property bool present
+                property bool ready: false
+                Component.onCompleted: ready = true
+                width: 24
+                height: width
+                radius: width / 2
                 color: "transparent"
-                border.color: strip.accentColor
-                border.width: 1
-                opacity: indicator.active ? 1 : 0
+                opacity: ready && present ? 1 : 0
 
                 Behavior on opacity {
-                    NumberAnimation { duration: 180; easing.type: Easing.InOutQuad }
+                    NumberAnimation { duration: strip.fadeDuration; easing.type: Easing.InOutQuad }
                 }
-            }
 
-            Text {
-                anchors.centerIn: parent
-                text: indicator.workspaceId === 0 ? "S" : String(indicator.workspaceId)
-                color: strip.accentColor
-                font.family: "Azeret Mono"
-                font.pixelSize: 13
-            }
+                Timer {
+                    interval: strip.fadeDuration + 20
+                    running: !indicator.present
+                    onTriggered: strip.removeSlot(indicator.workspaceId)
+                }
 
-            MouseArea {
-                anchors.fill: parent
-                enabled: indicator.present
-                cursorShape: Qt.PointingHandCursor
-                onClicked: strip.selectWorkspace(indicator.workspaceId)
+                Text {
+                    anchors.centerIn: parent
+                    text: indicator.workspaceId === 0 ? "S" : String(indicator.workspaceId)
+                    color: strip.accentColor
+                    font.family: "Azeret Mono"
+                    font.pixelSize: 13
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: indicator.present
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: strip.selectWorkspace(indicator.workspaceId)
+                }
             }
         }
     }
