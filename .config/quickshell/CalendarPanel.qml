@@ -96,8 +96,8 @@ PanelWindow {
     // Keep the Wayland layer mapped so closing only changes the drawn content.
     anchors { top: true; right: true }
     margins { top: calendar.topInset; right: calendar.rightInset }
-    implicitWidth: 280
-    implicitHeight: body.implicitHeight + 24
+    implicitWidth: 280 + cornerRadius
+    implicitHeight: body.implicitHeight + 24 + cornerRadius
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     focusable: false
@@ -106,13 +106,19 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell:calendar"
 
+    PanelJoins {
+        panelBody: reveal
+        fillColor: calendar.surfaceColor
+        cornerRadius: calendar.cornerRadius
+    }
+
     Rectangle {
         id: reveal
 
         anchors.top: parent.top
         anchors.right: parent.right
-        width: parent.width
-        height: parent.height * calendar.revealProgress
+        width: parent.width - calendar.cornerRadius
+        height: (parent.height - calendar.cornerRadius) * calendar.revealProgress
         visible: calendar.presented
         opacity: Math.min(1, height / calendar.cornerRadius)
         clip: true

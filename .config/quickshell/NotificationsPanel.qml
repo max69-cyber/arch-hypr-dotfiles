@@ -30,7 +30,7 @@ PanelWindow {
     property real revealProgress: 0
     property real contentProgress: 0
     readonly property bool presented: expanded || revealProgress > 0
-    readonly property real openHeight: Math.min(implicitHeight,
+    readonly property real openHeight: Math.min(implicitHeight - cornerRadius,
         heading.y + heading.height + 20 + Math.max(48, historyList.viewportHeight))
 
     function toggle() {
@@ -126,7 +126,7 @@ PanelWindow {
 
     anchors { top: true; right: true }
     margins { top: panel.topInset; right: panel.rightInset }
-    implicitWidth: panelWidth
+    implicitWidth: panelWidth + cornerRadius
     implicitHeight: Math.min(600, Math.max(1, (screen?.height ?? 600) - topInset - rightInset))
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
@@ -194,11 +194,18 @@ PanelWindow {
         onTriggered: historyRequest.running = true
     }
 
+    PanelJoins {
+        panelBody: reveal
+        fillColor: panel.surfaceColor
+        cornerRadius: panel.cornerRadius
+    }
+
     Rectangle {
         id: reveal
 
         anchors.top: parent.top
-        width: parent.width
+        anchors.right: parent.right
+        width: parent.width - panel.cornerRadius
         height: panel.openHeight * panel.revealProgress
         visible: panel.presented
         opacity: Math.min(1, height / panel.cornerRadius)

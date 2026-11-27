@@ -120,7 +120,7 @@ PanelWindow {
     // Keep the layer mapped while the visible panel shrinks to nothing.
     anchors { top: true; right: true }
     margins { top: toast.topInset; right: toast.rightInset }
-    implicitWidth: panelWidth
+    implicitWidth: panelWidth + cornerRadius
     // Keep the layer surface stable while the content animates.
     implicitHeight: Math.min(600, Math.max(1, (screen?.height ?? 600) - topInset - rightInset))
     exclusionMode: ExclusionMode.Ignore
@@ -131,12 +131,18 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell:notification-toast"
 
+    PanelJoins {
+        panelBody: reveal
+        fillColor: toast.surfaceColor
+        cornerRadius: toast.cornerRadius
+    }
+
     Rectangle {
         id: reveal
 
         anchors.top: parent.top
         anchors.right: parent.right
-        width: parent.width
+        width: parent.width - toast.cornerRadius
         height: (stack.height + 20) * toast.progress
         visible: height > 0
         opacity: Math.min(1, height / toast.cornerRadius)
@@ -155,7 +161,7 @@ PanelWindow {
             anchors.leftMargin: 10
             anchors.right: parent.right
             anchors.rightMargin: 0
-            height: Math.min(viewportHeight, toast.implicitHeight - 20)
+            height: Math.min(viewportHeight, toast.implicitHeight - 20 - toast.cornerRadius)
             entries: toast.entries
             onSwiped: (entry) => toast.swiped(entry)
             cardColor: toast.cardColor
