@@ -10,8 +10,32 @@ ShellRoot {
     readonly property int edgeSize: 10
     readonly property int topSize: 32
     readonly property int cornerRadius: 14
+    readonly property int notificationWidth: 320
+    readonly property string primaryScreenName:
+        Quickshell.screens.find(screen => screen.name.startsWith("HDMI-"))?.name
+        ?? Quickshell.screens.find(screen => screen.name === "eDP-1")?.name
+        ?? Quickshell.screens[0]?.name ?? ""
     readonly property color frameColor: palette.surface
     readonly property color clockColor: palette.primary
+    signal notificationArrived(var entry)
+    signal notificationDismissed(string notificationId)
+
+    function dismissNotification(entry) {
+        const id = entry.notificationId
+        if (typeof id !== "string" || !/^[0-9]+$/.test(id))
+            return
+        Quickshell.execDetached(["dunstctl", "history-rm", id])
+        notificationDismissed(id)
+    }
+
+    IpcHandler {
+        target: "notifications"
+
+        function push(payload: string): void {
+            shell.notificationArrived(JSON.parse(payload))
+        }
+    }
+
     FileView {
         path: Quickshell.env("HOME") + "/.config/quickshell/colors.json"
         watchChanges: true
@@ -20,6 +44,7 @@ ShellRoot {
         adapter: JsonAdapter {
             id: palette
             property string surface: "#121508"
+            property string surface_container: "#1e2114"
             property string primary: "#ffb95b"
             property string on_primary: "#462a00"
             property string on_surface: "#e3e4cf"
@@ -37,6 +62,7 @@ ShellRoot {
         required property string side
         property bool dismissMenuOnClick: false
         signal clockTapped()
+        signal bellTapped()
         signal backgroundTapped()
         readonly property bool horizontal: side === "top" || side === "bottom"
         readonly property int thickness: side === "top" ? shell.topSize : shell.edgeSize
@@ -66,8 +92,7 @@ ShellRoot {
 
         Loader {
             active: edge.side === "top"
-            anchors.right: parent.right
-            anchors.rightMargin: 8
+            anchors.right: bellControl.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
 
@@ -95,6 +120,55 @@ ShellRoot {
             }
         }
 
+        Loader {
+            id: bellControl
+
+            active: edge.side === "top"
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 26
+
+            sourceComponent: Item {
+                Canvas {
+                    anchors.centerIn: parent
+                    width: 18
+                    height: 18
+                    property color ink: shell.clockColor
+                    onInkChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d")
+                        ctx.reset()
+                        ctx.strokeStyle = ink
+                        ctx.lineWidth = 1.35
+                        ctx.lineCap = "round"
+                        ctx.lineJoin = "round"
+                        ctx.beginPath()
+                        ctx.moveTo(3, 12.5)
+                        ctx.quadraticCurveTo(5, 11, 5, 7.5)
+                        ctx.bezierCurveTo(5, 2, 13, 2, 13, 7.5)
+                        ctx.quadraticCurveTo(13, 11, 15, 12.5)
+                        ctx.closePath()
+                        ctx.moveTo(7.4, 15)
+                        ctx.quadraticCurveTo(9, 17, 10.6, 15)
+                        ctx.stroke()
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    acceptedButtons: Qt.AllButtons
+                    onClicked: (mouse) => {
+                        if (mouse.button === Qt.LeftButton)
+                            edge.bellTapped()
+                        else
+                            edge.backgroundTapped()
+                    }
+                }
+            }
+        }
     }
 
     component FrameCorner: PanelWindow {
@@ -168,9 +242,19 @@ ShellRoot {
 
                 screen: output.modelData
                 side: "top"
-                dismissMenuOnClick: calendar.expanded
-                onClockTapped: calendar.toggle()
-                onBackgroundTapped: calendar.dismiss()
+                dismissMenuOnClick: calendar.expanded || notifications.expanded
+                onClockTapped: {
+                    notifications.dismiss()
+                    calendar.toggle()
+                }
+                onBellTapped: {
+                    calendar.dismiss()
+                    notifications.toggle()
+                }
+                onBackgroundTapped: {
+                    calendar.dismiss()
+                    notifications.dismiss()
+                }
             }
 
             CalendarPanel {
@@ -187,6 +271,53 @@ ShellRoot {
                 onAccentColor: palette.on_primary
                 now: clock.date
             }
+            NotificationsPanel {
+                id: notifications
+                onSwiped: (entry) => shell.dismissNotification(entry)
+                panelWidth: shell.notificationWidth
+                cardColor: palette.surface_container
+
+                screen: output.modelData
+                topBar: topBar
+                topInset: shell.topSize
+                rightInset: shell.edgeSize
+                cornerRadius: shell.cornerRadius
+                surfaceColor: shell.frameColor
+                textColor: palette.on_surface
+                accentColor: shell.clockColor
+            }
+
+            NotificationToast {
+                id: toast
+                onSwiped: (entry) => shell.dismissNotification(entry)
+                panelWidth: shell.notificationWidth
+
+                screen: output.modelData
+                topInset: shell.topSize
+                rightInset: shell.edgeSize
+                cornerRadius: shell.cornerRadius
+                surfaceColor: shell.frameColor
+                cardColor: palette.surface_container
+                textColor: palette.on_surface
+                accentColor: shell.clockColor
+                menuOpen: calendar.presented || notifications.presented
+            }
+
+            Connections {
+                target: shell
+
+                function onNotificationDismissed(notificationId) {
+                    notifications.removeNotification(notificationId)
+                    toast.removeNotification(notificationId)
+                }
+
+                function onNotificationArrived(entry) {
+                    notifications.receiveNotification(entry)
+                    if (output.modelData.name === shell.primaryScreenName)
+                        toast.enqueue(entry)
+                }
+            }
+
             FrameEdge { screen: output.modelData; side: "bottom" }
             FrameEdge { screen: output.modelData; side: "left" }
             FrameEdge { screen: output.modelData; side: "right" }
