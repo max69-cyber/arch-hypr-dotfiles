@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sets the wallpaper on both monitors via hyprpaper (v0.8.4+, IPC-only, no
+# Sets the wallpaper on connected monitors via hyprpaper (v0.8.4+, IPC-only, no
 # config file) and updates the desktop color palette with Matugen.
 #
 # Usage: set-wallpaper.sh [--scheme PRESET] [/path/to/image.jpg]
@@ -83,9 +83,33 @@ elif [[ ! -r $WALLPAPER ]]; then
     WALLPAPER="$DEFAULT_WALLPAPER"
 fi
 
-# || true on each: a currently-disconnected monitor shouldn't abort the rest
-hyprctl hyprpaper wallpaper "eDP-1,$WALLPAPER,cover" || true
-hyprctl hyprpaper wallpaper "DP-1,$WALLPAPER,cover" || true
+# Hyprpaper can retain the old image when the file changes at the same path.
+# The login screen still uses the stable shared path above.
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/hyprpaper/wallpaper-snapshots"
+mkdir -p -- "$cache_dir"
+digest=$(sha256sum < "$WALLPAPER")
+live_wallpaper="$cache_dir/wallpaper-${digest%% *}.jpg"
+if [[ ! -s $live_wallpaper ]]; then
+    snapshot=$(mktemp "$cache_dir/.wallpaper.XXXXXXXX")
+    trap 'rm -f -- "$snapshot"' EXIT
+    cp -- "$WALLPAPER" "$snapshot"
+    mv -fT -- "$snapshot" "$live_wallpaper"
+    trap - EXIT
+fi
+
+# Set a fallback for hotplug and refresh any monitor with an explicit assignment.
+wallpapers_set=true
+hyprctl hyprpaper wallpaper ",$live_wallpaper,cover" || wallpapers_set=false
+monitors=$(hyprctl monitors -j | jq -r '.[].name')
+while IFS= read -r monitor; do
+    [[ -n $monitor ]] || continue
+    hyprctl hyprpaper wallpaper "$monitor,$live_wallpaper,cover" || wallpapers_set=false
+done <<< "$monitors"
+
+if "$wallpapers_set"; then
+    find "$cache_dir" -maxdepth 1 -regextype posix-extended -type f \
+        -regex '.*/wallpaper-[0-9a-f]{64}\.jpg' ! -samefile "$live_wallpaper" -delete
+fi
 
 apply_palette "$WALLPAPER" "$SCHEME"
 
