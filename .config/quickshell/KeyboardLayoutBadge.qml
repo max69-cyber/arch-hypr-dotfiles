@@ -34,6 +34,17 @@ Item {
         easing.type: Easing.InOutQuad
     }
 
+    Rectangle {
+        anchors.centerIn: parent
+        width: 26
+        height: 18
+        radius: 4
+        color: "transparent"
+        border.color: badge.accentColor
+        border.width: 1
+        visible: badge.code !== ""
+    }
+
     component CodeText: Text {
         anchors.centerIn: parent
         color: badge.accentColor
