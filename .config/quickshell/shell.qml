@@ -92,6 +92,19 @@ ShellRoot {
 
         Loader {
             active: edge.side === "top"
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+
+            sourceComponent: WorkspaceStrip {
+                monitorName: edge.screen?.name ?? ""
+                onWorkspaceSelected: edge.backgroundTapped()
+                accentColor: shell.clockColor
+            }
+        }
+
+        Loader {
+            active: edge.side === "top"
             anchors.right: bellControl.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
