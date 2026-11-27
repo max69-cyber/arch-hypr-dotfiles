@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Shapes
+import QtCore as Core
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 
@@ -15,11 +17,21 @@ ShellRoot {
         Quickshell.screens.find(screen => screen.name.startsWith("HDMI-"))?.name
         ?? Quickshell.screens.find(screen => screen.name === "eDP-1")?.name
         ?? Quickshell.screens[0]?.name ?? ""
-    readonly property color frameColor: palette.surface
+    readonly property real backgroundAlpha: appearance.backgroundOpacity / 100
+    readonly property color frameColor: Qt.alpha(palette.surface, backgroundAlpha)
+    readonly property color notificationCardColor: Qt.alpha(palette.surface_container, backgroundAlpha)
     readonly property color clockColor: palette.primary
     property bool hasNotifications: false
+    signal settingsRequested(string monitorName)
     signal notificationArrived(var entry)
     signal notificationDismissed(string notificationId)
+
+    Core.Settings {
+        id: appearance
+        location: Qt.resolvedUrl("settings.ini")
+        category: "Appearance"
+        property int backgroundOpacity: 100
+    }
 
     function dismissNotification(entry) {
         const id = entry.notificationId
@@ -28,6 +40,14 @@ ShellRoot {
         Quickshell.execDetached(["dunstctl", "history-rm", id])
         notificationDismissed(id)
         historyRefreshAfterDismiss.restart()
+    }
+
+    IpcHandler {
+        target: "shellSettings"
+
+        function toggle(): void {
+            shell.settingsRequested(Hyprland.focusedMonitor?.name ?? shell.primaryScreenName)
+        }
     }
 
     IpcHandler {
@@ -110,10 +130,15 @@ ShellRoot {
         implicitHeight: horizontal ? thickness : 1
         exclusiveZone: thickness
         focusable: false
-        color: shell.frameColor
+        color: "transparent"
 
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "quickshell:frame:" + side
+
+        Rectangle {
+            anchors.fill: parent
+            color: shell.frameColor
+        }
 
         MouseArea {
             anchors.fill: parent
@@ -351,7 +376,7 @@ ShellRoot {
                 onHistoryCleared: shell.hasNotifications = false
                 onSwiped: (entry) => shell.dismissNotification(entry)
                 panelWidth: shell.notificationWidth
-                cardColor: palette.surface_container
+                cardColor: shell.notificationCardColor
 
                 screen: output.modelData
                 topBar: topBar
@@ -373,14 +398,37 @@ ShellRoot {
                 rightInset: shell.edgeSize
                 cornerRadius: shell.cornerRadius
                 surfaceColor: shell.frameColor
-                cardColor: palette.surface_container
+                cardColor: shell.notificationCardColor
                 textColor: palette.on_surface
                 accentColor: shell.clockColor
                 menuOpen: calendar.presented || notifications.presented
             }
 
+            ShellSettingsPanel {
+                id: settingsPanel
+                backgroundOpacity: appearance.backgroundOpacity
+                onBackgroundOpacityEdited: (value) => appearance.backgroundOpacity = value
+
+                screen: output.modelData
+                bottomInset: shell.edgeSize
+                cornerRadius: shell.cornerRadius
+                surfaceColor: shell.frameColor
+                textColor: palette.on_surface
+                accentColor: shell.clockColor
+            }
+
             Connections {
                 target: shell
+
+                function onSettingsRequested(monitorName) {
+                    if (output.modelData.name === monitorName) {
+                        calendar.dismiss()
+                        notifications.dismiss()
+                        settingsPanel.toggle()
+                    } else {
+                        settingsPanel.dismiss()
+                    }
+                }
 
                 function onNotificationDismissed(notificationId) {
                     notifications.removeNotification(notificationId)

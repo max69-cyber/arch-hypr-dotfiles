@@ -7,6 +7,7 @@ Item {
     required property Item panelBody
     required property color fillColor
     required property real cornerRadius
+    property bool bottomCentered: false
 
     anchors.fill: parent
     visible: panelBody.visible
@@ -14,6 +15,15 @@ Item {
     readonly property real size: Math.min(cornerRadius, panelBody.height)
 
     component Join: Shape {
+        id: join
+        property bool mirrored: false
+
+        transform: Scale {
+            origin.x: join.width / 2
+            origin.y: join.height / 2
+            xScale: join.mirrored ? -1 : 1
+            yScale: joins.bottomCentered ? -1 : 1
+        }
         width: joins.size
         height: width
         preferredRendererType: Shape.CurveRenderer
@@ -37,11 +47,12 @@ Item {
 
     Join {
         x: joins.panelBody.x - width
-        y: joins.panelBody.y
+        y: joins.panelBody.y + (joins.bottomCentered ? joins.panelBody.height - height : 0)
     }
 
     Join {
-        x: joins.panelBody.x + joins.panelBody.width - width
-        y: joins.panelBody.y + joins.panelBody.height
+        mirrored: joins.bottomCentered
+        x: joins.panelBody.x + joins.panelBody.width - (joins.bottomCentered ? 0 : width)
+        y: joins.panelBody.y + joins.panelBody.height - (joins.bottomCentered ? height : 0)
     }
 }
