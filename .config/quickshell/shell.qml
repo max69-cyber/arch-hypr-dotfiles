@@ -17,6 +17,7 @@ ShellRoot {
         ?? Quickshell.screens[0]?.name ?? ""
     readonly property color frameColor: palette.surface
     readonly property color clockColor: palette.primary
+    property bool hasNotifications: false
     signal notificationArrived(var entry)
     signal notificationDismissed(string notificationId)
 
@@ -26,13 +27,42 @@ ShellRoot {
             return
         Quickshell.execDetached(["dunstctl", "history-rm", id])
         notificationDismissed(id)
+        historyRefreshAfterDismiss.restart()
     }
 
     IpcHandler {
         target: "notifications"
 
         function push(payload: string): void {
-            shell.notificationArrived(JSON.parse(payload))
+            const entry = JSON.parse(payload)
+            shell.hasNotifications = true
+            shell.notificationArrived(entry)
+        }
+    }
+
+    Timer {
+        interval: 2000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: historyCount.running = true
+    }
+
+    Timer {
+        id: historyRefreshAfterDismiss
+        interval: 100
+        onTriggered: historyCount.running = true
+    }
+
+    Process {
+        id: historyCount
+        command: ["dunstctl", "count", "history"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const count = text.trim()
+                if (/^[0-9]+$/.test(count))
+                    shell.hasNotifications = Number(count) > 0
+            }
         }
     }
 
@@ -164,6 +194,7 @@ ShellRoot {
 
             sourceComponent: Item {
                 Canvas {
+                    id: bellIcon
                     anchors.centerIn: parent
                     width: 18
                     height: 18
@@ -186,6 +217,18 @@ ShellRoot {
                         ctx.quadraticCurveTo(9, 17, 10.6, 15)
                         ctx.stroke()
                     }
+                }
+
+                Rectangle {
+                    x: bellIcon.x + 12
+                    y: bellIcon.y + 1
+                    width: 7
+                    height: width
+                    radius: width / 2
+                    color: shell.clockColor
+                    border.color: shell.frameColor
+                    border.width: 1
+                    visible: shell.hasNotifications
                 }
 
                 MouseArea {
@@ -305,6 +348,7 @@ ShellRoot {
             }
             NotificationsPanel {
                 id: notifications
+                onHistoryCleared: shell.hasNotifications = false
                 onSwiped: (entry) => shell.dismissNotification(entry)
                 panelWidth: shell.notificationWidth
                 cardColor: palette.surface_container

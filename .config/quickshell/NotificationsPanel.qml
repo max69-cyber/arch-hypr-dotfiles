@@ -18,6 +18,7 @@ PanelWindow {
     required property color accentColor
 
     signal swiped(var entry)
+    signal historyCleared()
 
     property var entries: []
     property var liveIds: []
@@ -179,6 +180,7 @@ PanelWindow {
                 panel.historySnapshot = ""
                 panel.liveIds = []
                 panel.closingAfterClear = true
+                panel.historyCleared()
                 panel.dismiss()
             }
             historyList.finishClear(exitCode === 0)
