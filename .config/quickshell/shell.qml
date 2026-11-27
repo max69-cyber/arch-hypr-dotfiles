@@ -51,6 +51,8 @@ ShellRoot {
         }
     }
 
+    KeyboardLayout { id: keyboardLayout }
+
     SystemClock {
         id: clock
         precision: SystemClock.Seconds
@@ -104,6 +106,23 @@ ShellRoot {
         }
 
         Loader {
+            active: edge.side === "top"
+            anchors.right: clockControl.left
+            anchors.verticalCenter: parent.verticalCenter
+
+            sourceComponent: KeyboardLayoutBadge {
+                code: keyboardLayout.code
+                accentColor: shell.clockColor
+                onClicked: {
+                    edge.backgroundTapped()
+                    keyboardLayout.next()
+                }
+            }
+        }
+
+        Loader {
+            id: clockControl
+
             active: edge.side === "top"
             anchors.right: bellControl.left
             anchors.top: parent.top
