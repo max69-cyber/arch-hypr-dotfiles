@@ -338,7 +338,8 @@ hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen())
 -- Window groups (tabs): put windows in one slot, cycle between them
 hl.bind(mainMod .. " + G",     hl.dsp.group.toggle())
 hl.bind(mainMod .. " + comma", hl.dsp.group.prev())
-hl.bind(mainMod .. " + period",hl.dsp.group.next())
+hl.bind(mainMod .. " + SHIFT + period", hl.dsp.group.next())
+hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("~/.config/hypr/scripts/test-notification.sh"))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))

@@ -13,6 +13,7 @@
 !/.config/hypr/scripts/set-wallpaper.sh
 !/.config/hypr/scripts/palette-picker.py
 !/.config/hypr/scripts/toggle-shell.sh
+!/.config/hypr/scripts/test-notification.sh
 !/.config/hypr/scripts/quickshell-notifications.sh
 !/.config/quickshell/
 /.config/quickshell/*
