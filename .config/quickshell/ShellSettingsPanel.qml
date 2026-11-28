@@ -14,6 +14,8 @@ PanelWindow {
     required property color accentColor
     required property int backgroundOpacity
     signal backgroundOpacityEdited(int value)
+    required property bool backgroundBlur
+    signal backgroundBlurEdited(bool enabled)
 
     property bool expanded: false
     property real revealProgress: expanded ? 1 : 0
@@ -148,6 +150,77 @@ PanelWindow {
                         implicitHeight: 14
                         radius: 7
                         color: settings.accentColor
+                    }
+                }
+
+                Item {
+                    width: parent.width
+                    height: Math.max(blurCopy.implicitHeight, blurSwitch.height) + 20
+
+                    Column {
+                        id: blurCopy
+
+                        anchors.left: parent.left
+                        anchors.right: blurSwitch.left
+                        anchors.rightMargin: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 4
+
+                        Text {
+                            id: blurLabel
+                            text: "Background blur"
+                            color: settings.textColor
+                            font.family: "Azeret Mono"
+                            font.pixelSize: 14
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: "Blur strength is shared with windows and configured in hyprland.lua."
+                            color: settings.textColor
+                            opacity: 0.7
+                            wrapMode: Text.WordWrap
+                            font.family: "Azeret Mono"
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    MouseArea {
+                        id: blurSwitch
+
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 40
+                        height: 28
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: settings.backgroundBlurEdited(!settings.backgroundBlur)
+                        Accessible.role: Accessible.CheckBox
+                        Accessible.name: blurLabel.text
+                        Accessible.checkable: true
+                        Accessible.checked: settings.backgroundBlur
+                        Accessible.onPressAction: settings.backgroundBlurEdited(!settings.backgroundBlur)
+
+                        Rectangle {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 36
+                            height: 18
+                            radius: 9
+                            color: Qt.alpha(settings.accentColor, settings.backgroundBlur ? 0.45 : 0.15)
+
+                            Rectangle {
+                                x: settings.backgroundBlur ? parent.width - width - 3 : 3
+                                y: 3
+                                width: 12
+                                height: 12
+                                radius: 6
+                                color: settings.backgroundBlur ? settings.accentColor : settings.textColor
+
+                                Behavior on x {
+                                    NumberAnimation { duration: 110; easing.type: Easing.InOutQuad }
+                                }
+                            }
+                        }
                     }
                 }
             }

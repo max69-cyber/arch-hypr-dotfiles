@@ -31,6 +31,32 @@ ShellRoot {
         location: Qt.resolvedUrl("settings.ini")
         category: "Appearance"
         property int backgroundOpacity: 100
+        property bool backgroundBlur: false
+    }
+
+    function setBackgroundBlur(enabled) {
+        appearance.backgroundBlur = enabled
+        reloadBlurRule.restart()
+    }
+
+    Timer {
+        id: reloadBlurRule
+        interval: 80
+        onTriggered: {
+            if (hyprlandReload.running)
+                restart()
+            else {
+                // QML settings properties are saved on a delay.
+                appearance.setValue("backgroundBlur", appearance.backgroundBlur)
+                appearance.sync()
+                hyprlandReload.running = true
+            }
+        }
+    }
+
+    Process {
+        id: hyprlandReload
+        command: ["hyprctl", "reload", "config-only"]
     }
 
     function dismissNotification(entry) {
@@ -407,6 +433,8 @@ ShellRoot {
             ShellSettingsPanel {
                 id: settingsPanel
                 backgroundOpacity: appearance.backgroundOpacity
+                backgroundBlur: appearance.backgroundBlur
+                onBackgroundBlurEdited: (enabled) => shell.setBackgroundBlur(enabled)
                 onBackgroundOpacityEdited: (value) => appearance.backgroundOpacity = value
 
                 screen: output.modelData

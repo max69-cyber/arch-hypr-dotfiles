@@ -519,13 +519,26 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Layer rules also return a handle.
--- local overlayLayerRule = hl.layer_rule({
---     name  = "no-anim-overlay",
---     match = { namespace = "^my-overlay$" },
---     no_anim = true,
--- })
--- overlayLayerRule:set_enabled(false)
+-- The Quickshell settings window persists the background blur preference here.
+local configDir = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+local shellAppearance = io.open(configDir .. "/quickshell/settings.ini", "r")
+local shellBlur = false
+if shellAppearance then
+    for line in shellAppearance:lines() do
+        if line:match("^backgroundBlur%s*=%s*true%s*$") then
+            shellBlur = true
+            break
+        end
+    end
+    shellAppearance:close()
+end
+
+hl.layer_rule({
+    name = "quickshell-background-blur",
+    match = { namespace = "^quickshell:(frame:.*|calendar|notifications|notification-toast|settings)$" },
+    blur = shellBlur,
+    ignore_alpha = 0.0,
+})
 
 -- Hyprland-run windowrule
 hl.window_rule({
