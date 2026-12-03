@@ -31,6 +31,7 @@ audio/mpeg=io.github.celluloid_player.Celluloid.desktop
 audio/flac=io.github.celluloid_player.Celluloid.desktop
 audio/x-wav=io.github.celluloid_player.Celluloid.desktop
 audio/ogg=io.github.celluloid_player.Celluloid.desktop
+x-scheme-handler/opencode=ai.opencode.desktop.desktop
 
 [Added Associations]
 x-scheme-handler/http=zen.desktop;
