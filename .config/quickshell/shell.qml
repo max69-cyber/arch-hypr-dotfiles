@@ -23,6 +23,7 @@ ShellRoot {
     readonly property color clockColor: palette.primary
     property bool hasNotifications: false
     signal settingsRequested(string monitorName)
+    signal launcherRequested(string monitorName)
     signal notificationArrived(var entry)
     signal notificationDismissed(string notificationId)
 
@@ -32,6 +33,14 @@ ShellRoot {
         category: "Appearance"
         property int backgroundOpacity: 100
         property bool backgroundBlur: false
+    }
+
+    Core.Settings {
+        id: launcherPreferences
+        location: Qt.resolvedUrl("settings.ini")
+        category: "Launcher"
+        property string favorites: "[]"
+        property string hidden: "[]"
     }
 
     function setBackgroundBlur(enabled) {
@@ -69,6 +78,15 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "appLauncher"
+
+        function toggle(): bool {
+            shell.launcherRequested(Hyprland.focusedMonitor?.name ?? shell.primaryScreenName)
+            return true
+        }
+    }
+
+    IpcHandler {
         target: "shellSettings"
 
         function toggle(): void {
@@ -84,6 +102,12 @@ ShellRoot {
             shell.hasNotifications = true
             shell.notificationArrived(entry)
         }
+    }
+
+    Process {
+        command: [(Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config")
+            + "/hypr/scripts/quickshell-notifications.sh", "enable"]
+        running: true
     }
 
     Timer {
@@ -430,6 +454,19 @@ ShellRoot {
                 menuOpen: calendar.presented || notifications.presented
             }
 
+            AppLauncherPanel {
+                id: launcherPanel
+                preferences: launcherPreferences
+
+                screen: output.modelData
+                bottomInset: shell.edgeSize
+                cornerRadius: shell.cornerRadius
+                surfaceColor: shell.frameColor
+                fieldColor: shell.notificationCardColor
+                textColor: palette.on_surface
+                accentColor: shell.clockColor
+            }
+
             ShellSettingsPanel {
                 id: settingsPanel
                 backgroundOpacity: appearance.backgroundOpacity
@@ -448,10 +485,22 @@ ShellRoot {
             Connections {
                 target: shell
 
+                function onLauncherRequested(monitorName) {
+                    if (output.modelData.name === monitorName) {
+                        calendar.dismiss()
+                        notifications.dismiss()
+                        settingsPanel.dismiss()
+                        launcherPanel.toggle()
+                    } else {
+                        launcherPanel.dismiss()
+                    }
+                }
+
                 function onSettingsRequested(monitorName) {
                     if (output.modelData.name === monitorName) {
                         calendar.dismiss()
                         notifications.dismiss()
+                        launcherPanel.dismiss()
                         settingsPanel.toggle()
                     } else {
                         settingsPanel.dismiss()

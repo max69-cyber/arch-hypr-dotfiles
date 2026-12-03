@@ -16,5 +16,4 @@ else
         quickshell kill --path "$config"
         exit 1
     fi
-    "$notifications" enable
 fi

@@ -62,7 +62,7 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "ghostty"
 local fileManager = "thunar"
-local menu        = "hyprlauncher"
+local menu        = [[test "$(quickshell ipc --path ~/.config/quickshell/shell.qml call appLauncher toggle 2>/dev/null)" = true || hyprlauncher]]
 
 
 -------------------
@@ -535,7 +535,7 @@ end
 
 hl.layer_rule({
     name = "quickshell-background-blur",
-    match = { namespace = "^quickshell:(frame:.*|calendar|notifications|notification-toast|settings)$" },
+    match = { namespace = "^quickshell:(frame:.*|calendar|notifications|notification-toast|settings|launcher)$" },
     blur = shellBlur,
     ignore_alpha = 0.0,
 })
