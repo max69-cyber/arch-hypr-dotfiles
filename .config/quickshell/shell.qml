@@ -24,6 +24,7 @@ ShellRoot {
     property bool hasNotifications: false
     signal settingsRequested(string monitorName)
     signal launcherRequested(string monitorName)
+    signal dockRequested(string monitorName)
     signal notificationArrived(var entry)
     signal notificationDismissed(string notificationId)
 
@@ -82,6 +83,15 @@ ShellRoot {
 
         function toggle(): bool {
             shell.launcherRequested(Hyprland.focusedMonitor?.name ?? shell.primaryScreenName)
+            return true
+        }
+    }
+
+    IpcHandler {
+        target: "appDock"
+
+        function toggle(): bool {
+            shell.dockRequested(Hyprland.focusedMonitor?.name ?? shell.primaryScreenName)
             return true
         }
     }
@@ -395,15 +405,18 @@ ShellRoot {
                 dismissMenuOnClick: calendar.expanded || notifications.expanded
                 onClockTapped: {
                     notifications.dismiss()
+                    dockPanel.dismiss()
                     calendar.toggle()
                 }
                 onBellTapped: {
                     calendar.dismiss()
+                    dockPanel.dismiss()
                     notifications.toggle()
                 }
                 onBackgroundTapped: {
                     calendar.dismiss()
                     notifications.dismiss()
+                    dockPanel.dismiss()
                 }
             }
 
@@ -467,6 +480,18 @@ ShellRoot {
                 accentColor: shell.clockColor
             }
 
+            DockPanel {
+                id: dockPanel
+
+                screen: output.modelData
+                bottomInset: shell.edgeSize
+                cornerRadius: shell.cornerRadius
+                surfaceColor: shell.frameColor
+                fieldColor: shell.notificationCardColor
+                textColor: palette.on_surface
+                accentColor: shell.clockColor
+            }
+
             ShellSettingsPanel {
                 id: settingsPanel
                 backgroundOpacity: appearance.backgroundOpacity
@@ -490,9 +515,22 @@ ShellRoot {
                         calendar.dismiss()
                         notifications.dismiss()
                         settingsPanel.dismiss()
+                        dockPanel.dismiss()
                         launcherPanel.toggle()
                     } else {
                         launcherPanel.dismiss()
+                    }
+                }
+
+                function onDockRequested(monitorName) {
+                    if (output.modelData.name === monitorName) {
+                        calendar.dismiss()
+                        notifications.dismiss()
+                        settingsPanel.dismiss()
+                        launcherPanel.dismiss()
+                        dockPanel.toggle()
+                    } else {
+                        dockPanel.dismiss()
                     }
                 }
 
@@ -501,6 +539,7 @@ ShellRoot {
                         calendar.dismiss()
                         notifications.dismiss()
                         launcherPanel.dismiss()
+                        dockPanel.dismiss()
                         settingsPanel.toggle()
                     } else {
                         settingsPanel.dismiss()

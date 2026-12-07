@@ -324,6 +324,7 @@ hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("copyq toggle"))  -- clipboar
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-shell.sh"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("quickshell ipc --path ~/.config/quickshell/shell.qml call shellSettings toggle"))
+hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("quickshell ipc --path ~/.config/quickshell/shell.qml call appDock toggle"))
 hl.bind(mainMod .. " + N", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + B", hl.dsp.layout("togglesplit"))    -- dwindle only
 
@@ -535,7 +536,7 @@ end
 
 hl.layer_rule({
     name = "quickshell-background-blur",
-    match = { namespace = "^quickshell:(frame:.*|calendar|notifications|notification-toast|settings|launcher)$" },
+    match = { namespace = "^quickshell:(frame:.*|calendar|notifications|notification-toast|settings|launcher|dock)$" },
     blur = shellBlur,
     ignore_alpha = 0.0,
 })
